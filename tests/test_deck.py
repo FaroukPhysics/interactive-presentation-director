@@ -149,8 +149,13 @@ class PresentationEngineTests(unittest.TestCase):
         self.assertIn("data-datasets", html_doc)
         self.assertIn("line-chart-svg", html_doc)
         self.assertIn("line-path", html_doc)
+        self.assertIn("line-area", html_doc)
         self.assertIn("donut-svg", html_doc)
         self.assertIn("donut-seg", html_doc)
+        self.assertIn("data-seg-len", html_doc)
+        self.assertIn("data-circ", html_doc)
+        self.assertIn('class="chart-val" dir="ltr" data-kpi-target=', html_doc)
+        self.assertIn('class="donut-center-val" dir="ltr" data-kpi-target=', html_doc)
 
     def test_web_chat_prompt_and_example_specs_cli(self) -> None:
         prompt_text = (REPO_DIR / "prompts" / "WEB_CHAT_PROMPT.md").read_text(encoding="utf-8")

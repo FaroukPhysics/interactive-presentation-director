@@ -619,8 +619,8 @@ def render_slide_inner(
                     f'font-family="JetBrains Mono,monospace" font-size="19" font-weight="700">{x_lbl}</text>'
                 )
                 dots_html.append(
-                    f'<circle class="line-dot-halo" cx="{cx:.1f}" cy="{cy:.1f}" r="16" fill="var(--s-accent)" opacity="0.22"/>'
-                    f'<circle class="line-dot" data-interactive="true" cx="{cx:.1f}" cy="{cy:.1f}" r="9" '
+                    f'<circle class="line-dot-halo" data-dot-idx="{pi}" cx="{cx:.1f}" cy="{cy:.1f}" r="16" fill="var(--s-accent)" opacity="0.22"/>'
+                    f'<circle class="line-dot" data-dot-idx="{pi}" data-interactive="true" cx="{cx:.1f}" cy="{cy:.1f}" r="9" '
                     f'fill="var(--s-accent)" stroke="var(--s-card-bg)" stroke-width="3" '
                     f'data-label="{x_lbl}" data-value="{val_txt}" data-detail="{det_txt}"/>'
                 )
@@ -636,7 +636,7 @@ def render_slide_inner(
                     </linearGradient>
                   </defs>
                   {"".join(grid_lines)}
-                  {f'<polygon points="{area_pts}" fill="url(#{grad_id})"/>' if area_pts else ''}
+                  {f'<polygon class="line-area" points="{area_pts}" fill="url(#{grad_id})"/>' if area_pts else ''}
                   {f'<polyline class="line-path" data-line-len="{path_len:.1f}" style="stroke-dasharray:{path_len:.1f};" points="{poly_pts}" fill="none" stroke="var(--s-accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' if poly_pts else ''}
                   {"".join(x_labels)}
                   {"".join(dots_html)}
@@ -666,6 +666,7 @@ def render_slide_inner(
 
                 circles.append(
                     f'<circle class="donut-seg{active_cls}" data-interactive="true" data-seg-idx="{si}" '
+                    f'data-seg-len="{seg_len:.2f}" data-circ="{circ:.2f}" '
                     f'cx="170" cy="170" r="{r:.0f}" fill="none" stroke="{col}" stroke-width="38" '
                     f'stroke-dasharray="{seg_len:.2f} {circ:.2f}" stroke-dashoffset="{-offset:.2f}" '
                     f'transform="rotate(-90 170 170)" '
@@ -683,6 +684,7 @@ def render_slide_inner(
                 )
                 offset += seg_len
 
+            first_val_esc = html_lib.escape(str(first_seg.get("value", "")))
             chart_inner = f"""
               <div class="donut-layout" data-widget="donut">
                 <div class="donut-ring-wrap">
@@ -691,7 +693,7 @@ def render_slide_inner(
                     {"".join(circles)}
                   </svg>
                   <div class="donut-center">
-                    <div class="donut-center-val" dir="ltr">{html_lib.escape(str(first_seg.get('value', '')))}</div>
+                    <div class="donut-center-val" dir="ltr" data-kpi-target="{first_val_esc}">{first_val_esc}</div>
                     <div class="donut-center-lbl">{format_bidi_text(first_seg.get('label', ''), is_rtl)}</div>
                   </div>
                 </div>
@@ -723,12 +725,13 @@ def render_slide_inner(
                 pct = max(6, min(100, int(b.get("pct", 50))))
                 hi_cls = " is-hi" if b.get("highlight") else ""
                 b_lbl = format_bidi_text(b.get("label", ""), is_rtl)
-                b_val = format_bidi_text(b.get("value", f"{pct}%"), is_rtl)
-                b_det = html_lib.escape(str(b.get("detail", f"{b.get('label', '')}: {b.get('value', '')}")))
+                raw_b_val = str(b.get("value", f"{pct}%"))
+                b_val = format_bidi_text(raw_b_val, is_rtl)
+                b_det = html_lib.escape(str(b.get("detail", f"{b.get('label', '')}: {raw_b_val}")))
                 bar_rows.append(
                     f'<div class="chart-row{hi_cls}" data-interactive="true" data-detail="{b_det}">'
                     f'<div class="chart-row-meta"><span class="chart-lbl">{b_lbl}</span>'
-                    f'<span class="chart-val" dir="ltr">{b_val}</span></div>'
+                    f'<span class="chart-val" dir="ltr" data-kpi-target="{html_lib.escape(raw_b_val)}">{b_val}</span></div>'
                     f'<div class="chart-track"><div class="chart-fill" data-bar-pct="{pct}" style="width:{pct}%;"></div></div>'
                     f'</div>'
                 )
@@ -1808,7 +1811,7 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     stage.style.transform = `scale(${{scale}})`;
   }}
 
-  function animateSingleKpi(el, instant) {{
+  function animateSingleKpi(el, instant, customDur = 620) {{
     const target = el.dataset.kpiTarget || '';
     if (instant) {{ el.textContent = target; return; }}
     const m = target.match(/^([^\\d.-]*)(-?\\d+(?:\\.\\d+)?)(.*)$/);
@@ -1816,9 +1819,8 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     const prefix = m[1], endVal = parseFloat(m[2]), suffix = m[3];
     const decimals = (m[2].split('.')[1] || '').length;
     const t0 = performance.now();
-    const dur = 520;
     const step = (now) => {{
-      const p = Math.min(1, (now - t0) / dur);
+      const p = Math.min(1, (now - t0) / customDur);
       const eased = 1 - Math.pow(1 - p, 3);
       el.textContent = prefix + (endVal * eased).toFixed(decimals) + suffix;
       if (p < 1) requestAnimationFrame(step);
@@ -1828,21 +1830,85 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   }}
 
   function animateVisualsInNode(node, instant) {{
-    node.querySelectorAll('[data-kpi-target]').forEach((el) => animateSingleKpi(el, instant));
-    node.querySelectorAll('.chart-fill[data-bar-pct]').forEach((bar) => {{
+    node.querySelectorAll('[data-kpi-target]').forEach((el) => {{
+      const dur = el.classList.contains('chart-val') ? 850 : 680;
+      animateSingleKpi(el, instant, dur);
+    }});
+
+    node.querySelectorAll('.chart-fill[data-bar-pct]').forEach((bar, idx) => {{
       const pct = bar.dataset.barPct || '50';
-      if (instant) {{ bar.style.width = pct + '%'; }}
-      else {{
+      if (instant) {{
+        bar.style.transition = 'none';
+        bar.style.width = pct + '%';
+      }} else {{
+        bar.style.transition = 'none';
         bar.style.width = '0%';
-        requestAnimationFrame(() => requestAnimationFrame(() => {{ bar.style.width = pct + '%'; }}));
+        bar.getBoundingClientRect();
+        setTimeout(() => {{
+          bar.style.transition = 'width 0.9s cubic-bezier(0.22, 1, 0.36, 1)';
+          bar.style.width = pct + '%';
+        }}, 140 + idx * 120);
       }}
     }});
+
     node.querySelectorAll('.line-path[data-line-len]').forEach((poly) => {{
       const len = poly.dataset.lineLen || '800';
-      if (instant) {{ poly.style.strokeDashoffset = '0'; }}
-      else {{
+      const svg = poly.closest('svg');
+      const area = svg ? svg.querySelector('.line-area') : null;
+      const dots = svg ? [...svg.querySelectorAll('.line-dot')] : [];
+      const halos = svg ? [...svg.querySelectorAll('.line-dot-halo')] : [];
+
+      if (instant) {{
+        poly.style.transition = 'none';
+        poly.style.strokeDashoffset = '0';
+        if (area) {{ area.style.transition = 'none'; area.style.opacity = '1'; }}
+        dots.forEach(d => {{ d.style.transition = 'none'; d.style.opacity = '1'; }});
+        halos.forEach(h => {{ h.style.transition = 'none'; h.style.opacity = '0.22'; }});
+      }} else {{
+        poly.style.transition = 'none';
         poly.style.strokeDashoffset = len;
-        requestAnimationFrame(() => requestAnimationFrame(() => {{ poly.style.strokeDashoffset = '0'; }}));
+        if (area) {{ area.style.transition = 'none'; area.style.opacity = '0'; }}
+        dots.forEach(d => {{ d.style.transition = 'none'; d.style.opacity = '0'; }});
+        halos.forEach(h => {{ h.style.transition = 'none'; h.style.opacity = '0'; }});
+        poly.getBoundingClientRect();
+
+        setTimeout(() => {{
+          poly.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1)';
+          poly.style.strokeDashoffset = '0';
+        }}, 140);
+        if (area) {{
+          setTimeout(() => {{
+            area.style.transition = 'opacity 0.7s ease';
+            area.style.opacity = '1';
+          }}, 480);
+        }}
+        dots.forEach((d, di) => {{
+          setTimeout(() => {{
+            d.style.transition = 'opacity 0.35s ease';
+            d.style.opacity = '1';
+            if (halos[di]) {{
+              halos[di].style.transition = 'opacity 0.35s ease';
+              halos[di].style.opacity = '0.22';
+            }}
+          }}, 220 + di * 170);
+        }});
+      }}
+    }});
+
+    node.querySelectorAll('.donut-seg[data-seg-len]').forEach((seg, idx) => {{
+      const segLen = seg.dataset.segLen || '100';
+      const circ = seg.dataset.circ || '716';
+      if (instant) {{
+        seg.style.transition = 'none';
+        seg.style.strokeDasharray = `${{segLen}} ${{circ}}`;
+      }} else {{
+        seg.style.transition = 'none';
+        seg.style.strokeDasharray = `0 ${{circ}}`;
+        seg.getBoundingClientRect();
+        setTimeout(() => {{
+          seg.style.transition = 'stroke-dasharray 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, stroke-width 0.2s ease';
+          seg.style.strokeDasharray = `${{segLen}} ${{circ}}`;
+        }}, 140 + idx * 140);
       }}
     }});
   }}
@@ -1869,10 +1935,15 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   }}
 
   function goTo(idx, instant = false, startAtEnd = false) {{
-    curIdx = Math.max(0, Math.min(slides.length - 1, idx));
+    const targetIdx = Math.max(0, Math.min(slides.length - 1, idx));
+    const active = slides[targetIdx];
+    const changingSlide = (targetIdx !== curIdx) || !active.classList.contains('is-active');
+    curIdx = targetIdx;
     document.body.classList.toggle('is-instant', !!instant);
     slides.forEach((s, i) => s.classList.toggle('is-active', i === curIdx));
-    const active = slides[curIdx];
+    if (!instant && changingSlide) {{
+      active.querySelectorAll('[data-reveal]').forEach(el => el.classList.remove('is-revealed'));
+    }}
     const maxStep = getMaxSteps(active);
     curStep = (instant || !revealEnabled || startAtEnd) ? maxStep : 0;
     notesEl.textContent = active.dataset.notes || NO_NOTES;
@@ -1966,9 +2037,13 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
             const valEl = row.querySelector('.chart-val');
             const fillEl = row.querySelector('.chart-fill');
             if (lblEl) lblEl.textContent = b.label || '';
-            if (valEl) valEl.textContent = b.value || `${{b.pct}}%`;
+            if (valEl) {{
+              valEl.dataset.kpiTarget = b.value || `${{b.pct}}%`;
+              animateSingleKpi(valEl, false, 450);
+            }}
             if (fillEl) {{
               fillEl.dataset.barPct = String(b.pct || 50);
+              fillEl.style.transition = 'width 0.65s cubic-bezier(0.22, 1, 0.36, 1)';
               fillEl.style.width = `${{b.pct || 50}}%`;
             }}
           }});
@@ -1989,7 +2064,10 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
       const cLbl = donut.querySelector('.donut-center-lbl');
       const activateSeg = (idxStr, item) => {{
         donut.querySelectorAll('[data-seg-idx]').forEach(el => el.classList.toggle('is-active', el.dataset.segIdx === idxStr));
-        if (cVal) cVal.textContent = item.dataset.value || '';
+        if (cVal) {{
+          cVal.dataset.kpiTarget = item.dataset.value || '';
+          animateSingleKpi(cVal, false, 340);
+        }}
         if (cLbl) cLbl.textContent = item.dataset.label || '';
         if (tip) tip.textContent = item.dataset.detail || tip.dataset.defaultTip;
       }};
