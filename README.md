@@ -5,7 +5,7 @@
 [![CI](https://github.com/ahmed-sysy/interactive-presentation-director/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmed-sysy/interactive-presentation-director/actions/workflows/ci.yml)
 [![Works With](https://img.shields.io/badge/Works%20With-ChatGPT%20%7C%20Claude%20%7C%20Gemini%20%7C%20Codex%20%7C%20Cursor-111827.svg)](#two-ways-to-run)
 
-**Build single-file interactive `16:9` HTML presentations (`1920×1080`) with animated KPI counters, clickable tabs, clickable roadmaps, Presenter Mode (`P` + timer + speaker notes), 1-click PDF & PowerPoint (`.pptx`) export, Brand Identity Onboarding (`--brand`), native Arabic RTL + English LTR BiDi support, and strict WCAG 2.2 AA QA.**
+**Build single-file interactive `16:9` HTML presentations (`1920×1080`) with Step-by-Step Click-to-Reveal pacing, animated SVG charts (`bar` + Dataset Switcher, `line` trend curve, `donut` ring), clickable tabs & roadmaps, Presenter Mode (`P` + timer + speaker notes), 1-click PDF & PowerPoint (`.pptx`) export, Brand Identity Onboarding (`--brand`), native Arabic RTL + English LTR BiDi support, and strict WCAG 2.2 AA QA.**
 
 Live browser demos (GitHub Pages):
 - **English Keynote Demo:** [Open Live Interactive Presentation](https://ahmed-sysy.github.io/interactive-presentation-director/en/)
@@ -18,7 +18,7 @@ Live browser demos (GitHub Pages):
 | Feature | Generic HTML Slide Skills | Slidev / Reveal.js Boilerplates | `interactive-presentation-director` (This Repo) |
 | :--- | :---: | :---: | :---: |
 | **Zero-Bloat Single Offline HTML** | Yes | Requires Node build | **Yes (1 portable `.html` file)** |
-| **Real Interactive Widgets** | Rare (static bullets) | Manual coding | **Animated KPIs, clickable Tabs, Timeline & Compare Toggle** |
+| **Real Interactive Widgets & Pacing** | Rare (static bullets) | Manual coding | **Click-to-Reveal (`R`), Animated Bar/Line/Donut Charts, KPIs, Tabs & Timeline** |
 | **Presenter Mode (`P`) + Timer** | Rare | Plugin setup | **Built-in drawer with notes + live timer** |
 | **PDF + `.pptx` (with Notes) Export** | HTML only | Manual PDF | **16:9 PDF + `.pptx` with Speaker Notes via `--pptx`** |
 | **Brand Identity Onboarding (`--brand`)** | Generic lookalikes | Manual theme CSS | **5-question onboarding + `brand-profile.json` + WCAG math** |
@@ -29,10 +29,10 @@ Live browser demos (GitHub Pages):
 
 ## Live Preview Snapshots (English LTR & Arabic RTL)
 
-### English Interactive Keynote (`midnight-keynote` — 8 slides)
+### English Interactive Keynote (`midnight-keynote` — 9 slides)
 ![English Interactive Deck Contact Sheet](docs/demo-en-contact-sheet.jpg)
 
-### Arabic RTL Executive Strategy (`warm-executive` — 7 slides)
+### Arabic RTL Executive Strategy (`warm-executive` — 8 slides)
 ![Arabic RTL Interactive Deck Contact Sheet](docs/demo-ar-contact-sheet.jpg)
 
 ---
@@ -71,7 +71,8 @@ python scripts/build_deck.py --spec examples/ar-strategy-presentation.json --out
 ---
 
 ## Keyboard Shortcuts Inside `presentation.html`
-- `→` / `←` *(RTL-aware)* or `Space`: Navigate slides
+- `Click Stage` / `→` / `←` *(RTL-aware)* / `Space` / `Enter`: Reveal next point step-by-step, then advance slide
+- `R`: Toggle **Step-by-Step Click-to-Reveal** ON/OFF (PDF & PPTX always export complete)
 - `P`: Toggle **Presenter Mode** (Speaker Notes + Up Next + Elapsed Timer)
 - `O`: Toggle **Slide Overview Grid**
 - `F`: Toggle **Fullscreen**

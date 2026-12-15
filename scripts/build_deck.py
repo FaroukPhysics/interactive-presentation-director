@@ -342,6 +342,9 @@ def render_slide_inner(
     icon_badge = f'<span class="icon-badge">{icon_svg}</span>' if icon_svg else ""
     media_html = render_media(slide, base_dir)
 
+    def rev_attr(step_num: int) -> str:
+        return f' data-reveal="{step_num}"' if slide.get("reveal", True) else ""
+
     def header_block(h_tag: str = "h2", cls: str = "slide-h2") -> str:
         meta_row = ""
         if icon_badge and kicker:
@@ -375,14 +378,14 @@ def render_slide_inner(
     elif stype == "kpi_grid":
         kpis = slide.get("kpis", [])
         cards = []
-        for k in kpis:
+        for ki, k in enumerate(kpis):
             k_icon = render_icon_svg(k.get("icon", "chart"), "kpi-icon-svg")
             raw_val = str(k.get("value", "0"))
             val_esc = format_bidi_text(raw_val, is_rtl)
             lbl = format_bidi_text(k.get("label", ""), is_rtl)
             note = format_bidi_text(k.get("note", ""), is_rtl) if k.get("note") else ""
             cards.append(
-                f'<div class="kpi-card">'
+                f'<div class="kpi-card"{rev_attr(ki + 1)}>'
                 f'<div class="kpi-card-top"><span class="icon-badge sm">{k_icon}</span>'
                 f'{f"<span class=\"kpi-note\">{note}</span>" if note else ""}</div>'
                 f'<div class="kpi-value" dir="ltr" data-kpi-target="{html_lib.escape(raw_val)}">{val_esc}</div>'
@@ -394,7 +397,7 @@ def render_slide_inner(
           <div class="layout-col">
             {header_block()}
             <div class="kpi-grid cols-{min(4, max(1, len(kpis)))}">{"".join(cards)}</div>
-            {f'<div class="insight-banner">{takeaway}</div>' if takeaway else ''}
+            {f'<div class="insight-banner"{rev_attr(len(kpis) + 1)}>{takeaway}</div>' if takeaway else ''}
           </div>
         """
 
@@ -488,35 +491,35 @@ def render_slide_inner(
           <div class="layout-col interactive-widget" data-widget="compare">
             <div class="comp-top-bar">
               {header_block()}
-              <div class="comp-toggle-bar">
-                <button type="button" class="comp-toggle-btn is-active" data-comp-mode="both">{html_lib.escape(t_both)}</button>
-                <button type="button" class="comp-toggle-btn" data-comp-mode="before">{html_lib.escape(str(t_bef))}</button>
-                <button type="button" class="comp-toggle-btn" data-comp-mode="after">{html_lib.escape(str(t_aft))}</button>
+              <div class="comp-toggle-bar" data-interactive="true">
+                <button type="button" class="comp-toggle-btn is-active" data-interactive="true" data-comp-mode="both">{html_lib.escape(t_both)}</button>
+                <button type="button" class="comp-toggle-btn" data-interactive="true" data-comp-mode="before">{html_lib.escape(str(t_bef))}</button>
+                <button type="button" class="comp-toggle-btn" data-interactive="true" data-comp-mode="after">{html_lib.escape(str(t_aft))}</button>
               </div>
             </div>
             <div class="comp-grid mode-both">
-              <div class="comp-card comp-before">
+              <div class="comp-card comp-before"{rev_attr(1)}>
                 <div class="comp-badge bad">✕ {b_lbl}</div>
                 <ul class="comp-list">{b_pts}</ul>
               </div>
-              <div class="comp-card comp-after">
+              <div class="comp-card comp-after"{rev_attr(2)}>
                 <div class="comp-badge good">✓ {a_lbl}</div>
                 <ul class="comp-list">{a_pts}</ul>
               </div>
             </div>
-            {f'<div class="insight-banner">{takeaway}</div>' if takeaway else ''}
+            {f'<div class="insight-banner"{rev_attr(3)}>{takeaway}</div>' if takeaway else ''}
           </div>
         """
 
     elif stype == "split_visual":
         side = slide.get("image_side", "right")
         pts_html = []
-        for p in slide.get("points", []):
+        for pi, p in enumerate(slide.get("points", [])):
             p_icon = render_icon_svg(p.get("icon", "check"), "pt-icon-svg")
             p_title = format_bidi_text(p.get("title", ""), is_rtl)
             p_txt = format_bidi_text(p.get("text", ""), is_rtl)
             pts_html.append(
-                f'<div class="split-pt-card">'
+                f'<div class="split-pt-card"{rev_attr(pi + 1)}>'
                 f'<span class="icon-badge sm">{p_icon}</span>'
                 f'<div><div class="split-pt-title">{p_title}</div>'
                 f'{f"<div class=\"split-pt-text\">{p_txt}</div>" if p_txt else ""}</div>'
@@ -535,13 +538,13 @@ def render_slide_inner(
     elif stype == "bento_grid":
         cards = slide.get("cards", [])
         bento_items = []
-        for c in cards:
+        for ci, c in enumerate(cards):
             c_icon = render_icon_svg(c.get("icon", "sparkles"), "kpi-icon-svg")
             c_tag = format_bidi_text(c.get("tag", ""), is_rtl) if c.get("tag") else ""
             c_title = format_bidi_text(c.get("title", ""), is_rtl)
             c_txt = format_bidi_text(c.get("text", ""), is_rtl)
             bento_items.append(
-                f'<div class="bento-card">'
+                f'<div class="bento-card"{rev_attr(ci + 1)}>'
                 f'<div class="bento-top"><span class="icon-badge sm">{c_icon}</span>'
                 f'{f"<span class=\"bento-tag\">{c_tag}</span>" if c_tag else ""}</div>'
                 f'<h3 class="bento-title">{c_title}</h3>'
@@ -557,28 +560,192 @@ def render_slide_inner(
         """
 
     elif stype == "data_chart":
-        bars = slide.get("bars", [])
-        bar_rows = []
-        for b in bars:
-            pct = max(6, min(100, int(b.get("pct", 50))))
-            hi_cls = " is-hi" if b.get("highlight") else ""
-            b_lbl = format_bidi_text(b.get("label", ""), is_rtl)
-            b_val = format_bidi_text(b.get("value", f"{pct}%"), is_rtl)
-            bar_rows.append(
-                f'<div class="chart-row{hi_cls}">'
-                f'<div class="chart-row-meta"><span class="chart-lbl">{b_lbl}</span>'
-                f'<span class="chart-val" dir="ltr">{b_val}</span></div>'
-                f'<div class="chart-track"><div class="chart-fill" data-bar-pct="{pct}" style="width:{pct}%;"></div></div>'
-                f'</div>'
+        chart_type = slide.get("chart_type", "bar")
+        default_tip = slide.get(
+            "default_tip",
+            "مرّر المؤشر أو اضغط على أي عنصر لعرض التفاصيل" if is_rtl else "Hover or click any data item to inspect details",
+        )
+        chart_inner = ""
+
+        if chart_type == "line":
+            pts = slide.get("points", [])
+            max_y = float(slide.get("max_y") or max([float(p.get("y", 0)) for p in pts] + [100]))
+            min_y = float(slide.get("min_y") or 0)
+            span_y = max(1e-6, max_y - min_y)
+            vw, vh = 860, 380
+            pad_l, pad_r, pad_t, pad_b = 70, 34, 34, 58
+            pw, ph = vw - pad_l - pad_r, vh - pad_t - pad_b
+
+            grid_lines = []
+            for gi in range(5):
+                frac = gi / 4.0
+                gy = pad_t + ph * (1.0 - frac)
+                g_val = int(round(min_y + span_y * frac))
+                grid_lines.append(
+                    f'<line x1="{pad_l}" y1="{gy:.1f}" x2="{vw - pad_r}" y2="{gy:.1f}" '
+                    f'stroke="var(--s-border)" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 6"/>'
+                    f'<text x="{pad_l - 12}" y="{gy + 6:.1f}" text-anchor="end" fill="currentColor" '
+                    f'font-family="JetBrains Mono,monospace" font-size="18" font-weight="700">{g_val}</text>'
+                )
+
+            coords: list[tuple[float, float, dict[str, Any]]] = []
+            n_pts = max(1, len(pts))
+            for pi, pt in enumerate(pts):
+                px = pad_l + (pw * pi / max(1, n_pts - 1)) if n_pts > 1 else pad_l + pw / 2
+                py = pad_t + ph * (1.0 - ((float(pt.get("y", 0)) - min_y) / span_y))
+                coords.append((px, py, pt))
+
+            poly_pts = " ".join(f"{cx:.1f},{cy:.1f}" for cx, cy, _ in coords)
+            area_pts = (
+                f"{coords[0][0]:.1f},{pad_t + ph:.1f} {poly_pts} {coords[-1][0]:.1f},{pad_t + ph:.1f}"
+                if coords
+                else ""
             )
+            path_len = 0.0
+            for ci in range(1, len(coords)):
+                dx = coords[ci][0] - coords[ci - 1][0]
+                dy = coords[ci][1] - coords[ci - 1][1]
+                path_len += math.hypot(dx, dy)
+            path_len = max(100.0, path_len + 40.0)
+
+            x_labels = []
+            dots_html = []
+            for pi, (cx, cy, pt) in enumerate(coords):
+                x_lbl = html_lib.escape(str(pt.get("x", f"P{pi + 1}")))
+                val_txt = html_lib.escape(str(pt.get("value", pt.get("y", ""))))
+                det_txt = html_lib.escape(str(pt.get("detail", f"{x_lbl}: {val_txt}")))
+                x_labels.append(
+                    f'<text x="{cx:.1f}" y="{vh - 18}" text-anchor="middle" fill="currentColor" '
+                    f'font-family="JetBrains Mono,monospace" font-size="19" font-weight="700">{x_lbl}</text>'
+                )
+                dots_html.append(
+                    f'<circle class="line-dot-halo" cx="{cx:.1f}" cy="{cy:.1f}" r="16" fill="var(--s-accent)" opacity="0.22"/>'
+                    f'<circle class="line-dot" data-interactive="true" cx="{cx:.1f}" cy="{cy:.1f}" r="9" '
+                    f'fill="var(--s-accent)" stroke="var(--s-card-bg)" stroke-width="3" '
+                    f'data-label="{x_lbl}" data-value="{val_txt}" data-detail="{det_txt}"/>'
+                )
+
+            grad_id = f"lineGrad_{idx}"
+            chart_inner = f"""
+              <div class="line-chart-wrap" data-interactive="true">
+                <svg direction="ltr" viewBox="0 0 {vw} {vh}" class="line-chart-svg" style="color:var(--s-card-ink);">
+                  <defs>
+                    <linearGradient id="{grad_id}" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="var(--s-accent)" stop-opacity="0.34"/>
+                      <stop offset="100%" stop-color="var(--s-accent)" stop-opacity="0.02"/>
+                    </linearGradient>
+                  </defs>
+                  {"".join(grid_lines)}
+                  {f'<polygon points="{area_pts}" fill="url(#{grad_id})"/>' if area_pts else ''}
+                  {f'<polyline class="line-path" data-line-len="{path_len:.1f}" style="stroke-dasharray:{path_len:.1f};" points="{poly_pts}" fill="none" stroke="var(--s-accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' if poly_pts else ''}
+                  {"".join(x_labels)}
+                  {"".join(dots_html)}
+                </svg>
+              </div>
+              <div class="chart-tooltip-bar" data-default-tip="{html_lib.escape(default_tip)}">{html_lib.escape(default_tip)}</div>
+            """
+
+        elif chart_type == "donut":
+            segments = slide.get("segments", [])
+            fallback_colors = ["#C2410C", "#1D4ED8", "#047857", "#B45309", "#7C3AED"]
+            r = 114.0
+            circ = 2.0 * math.pi * r
+            offset = 0.0
+            circles = []
+            legend_items = []
+            first_seg = segments[0] if segments else {"value": "100%", "label": ""}
+
+            for si, seg in enumerate(segments):
+                pct = max(1.0, float(seg.get("pct", 25)))
+                seg_len = circ * (pct / 100.0)
+                col = html_lib.escape(str(seg.get("color") or fallback_colors[si % len(fallback_colors)]))
+                s_lbl = str(seg.get("label", f"Item {si + 1}"))
+                s_val = str(seg.get("value", f"{int(round(pct))}%"))
+                s_det = str(seg.get("detail", f"{s_lbl} — {s_val}"))
+                active_cls = " is-active" if si == 0 else ""
+
+                circles.append(
+                    f'<circle class="donut-seg{active_cls}" data-interactive="true" data-seg-idx="{si}" '
+                    f'cx="170" cy="170" r="{r:.0f}" fill="none" stroke="{col}" stroke-width="38" '
+                    f'stroke-dasharray="{seg_len:.2f} {circ:.2f}" stroke-dashoffset="{-offset:.2f}" '
+                    f'transform="rotate(-90 170 170)" '
+                    f'data-label="{html_lib.escape(s_lbl)}" data-value="{html_lib.escape(s_val)}" '
+                    f'data-detail="{html_lib.escape(s_det)}"/>'
+                )
+                legend_items.append(
+                    f'<button type="button" class="donut-leg-item{active_cls}" data-interactive="true" data-seg-idx="{si}" '
+                    f'data-label="{html_lib.escape(s_lbl)}" data-value="{html_lib.escape(s_val)}" '
+                    f'data-detail="{html_lib.escape(s_det)}">'
+                    f'<span class="donut-swatch" style="background:{col};"></span>'
+                    f'<span class="donut-leg-lbl">{format_bidi_text(s_lbl, is_rtl)}</span>'
+                    f'<span class="donut-leg-val" dir="ltr">{format_bidi_text(s_val, is_rtl)}</span>'
+                    f'</button>'
+                )
+                offset += seg_len
+
+            chart_inner = f"""
+              <div class="donut-layout" data-widget="donut">
+                <div class="donut-ring-wrap">
+                  <svg direction="ltr" viewBox="0 0 340 340" class="donut-svg">
+                    <circle cx="170" cy="170" r="{r:.0f}" fill="none" stroke="var(--s-border)" stroke-width="38" opacity="0.28"/>
+                    {"".join(circles)}
+                  </svg>
+                  <div class="donut-center">
+                    <div class="donut-center-val" dir="ltr">{html_lib.escape(str(first_seg.get('value', '')))}</div>
+                    <div class="donut-center-lbl">{format_bidi_text(first_seg.get('label', ''), is_rtl)}</div>
+                  </div>
+                </div>
+                <div class="donut-legend">{"".join(legend_items)}</div>
+              </div>
+              <div class="chart-tooltip-bar" data-default-tip="{html_lib.escape(default_tip)}">{html_lib.escape(default_tip)}</div>
+            """
+
+        else:
+            datasets = slide.get("datasets", [])
+            ds_btns_html = ""
+            ds_attr = ""
+            if datasets:
+                bars = datasets[0].get("bars", [])
+                ds_btns = []
+                for di, ds in enumerate(datasets):
+                    d_cls = " is-active" if di == 0 else ""
+                    ds_btns.append(
+                        f'<button type="button" class="chart-ds-btn{d_cls}" data-interactive="true" data-ds-idx="{di}">'
+                        f'{format_bidi_text(ds.get("label", f"Dataset {di + 1}"), is_rtl)}</button>'
+                    )
+                ds_btns_html = f'<div class="chart-ds-bar" data-interactive="true">{"".join(ds_btns)}</div>'
+                ds_attr = f' data-datasets="{html_lib.escape(json.dumps(datasets, ensure_ascii=False))}"'
+            else:
+                bars = slide.get("bars", [])
+
+            bar_rows = []
+            for b in bars:
+                pct = max(6, min(100, int(b.get("pct", 50))))
+                hi_cls = " is-hi" if b.get("highlight") else ""
+                b_lbl = format_bidi_text(b.get("label", ""), is_rtl)
+                b_val = format_bidi_text(b.get("value", f"{pct}%"), is_rtl)
+                b_det = html_lib.escape(str(b.get("detail", f"{b.get('label', '')}: {b.get('value', '')}")))
+                bar_rows.append(
+                    f'<div class="chart-row{hi_cls}" data-interactive="true" data-detail="{b_det}">'
+                    f'<div class="chart-row-meta"><span class="chart-lbl">{b_lbl}</span>'
+                    f'<span class="chart-val" dir="ltr">{b_val}</span></div>'
+                    f'<div class="chart-track"><div class="chart-fill" data-bar-pct="{pct}" style="width:{pct}%;"></div></div>'
+                    f'</div>'
+                )
+            chart_inner = f"""
+              {ds_btns_html}
+              <div class="chart-bars-list"{ds_attr}>{"".join(bar_rows)}</div>
+              <div class="chart-tooltip-bar" data-default-tip="{html_lib.escape(default_tip)}">{html_lib.escape(default_tip)}</div>
+            """
+
         t_title = format_bidi_text(slide.get("takeaway_title", "Key Insight" if not is_rtl else "الخلاصة"), is_rtl)
         t_body = format_bidi_text(slide.get("takeaway", body), is_rtl)
         content_html = f"""
           <div class="layout-col">
             {header_block()}
             <div class="chart-split">
-              <div class="chart-card">{"".join(bar_rows)}</div>
-              <div class="chart-insight-card">
+              <div class="chart-card"{rev_attr(1)}>{chart_inner}</div>
+              <div class="chart-insight-card"{rev_attr(2)}>
                 <div class="icon-badge">{render_icon_svg(slide.get("icon", "chart"), "icon-svg")}</div>
                 <h3>{t_title}</h3>
                 <p>{t_body}</p>
@@ -763,6 +930,23 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   body.is-capturing .presenter-drawer,
   body.is-capturing .overview-modal {{
     display: none !important;
+  }}
+
+  body.reveal-enabled:not(.is-capturing) .slide [data-reveal] {{
+    opacity: 0;
+    transform: translateY(22px);
+    pointer-events: none;
+    transition: opacity 0.34s ease, transform 0.34s ease;
+  }}
+  body.reveal-enabled:not(.is-capturing) .slide [data-reveal].is-revealed {{
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }}
+  body.is-capturing .slide [data-reveal] {{
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
   }}
 
   /* === SLIDE BASE === */
@@ -1264,10 +1448,10 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   .bento-title {{ margin: 0; font-family: var(--font-display); font-size: 32px; font-weight: 800; }}
   .bento-text {{ margin: 0; font-size: 25px; line-height: 1.42; opacity: 0.92; }}
 
-  /* 8. Data Chart */
+  /* 8. Interactive Data Charts (Bar / Line / Donut) */
   .chart-split {{
     display: grid;
-    grid-template-columns: 1.35fr 0.75fr;
+    grid-template-columns: 1.38fr 0.72fr;
     gap: 32px;
     align-items: stretch;
   }}
@@ -1276,18 +1460,46 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     color: var(--s-card-ink);
     border: 3px solid var(--s-border);
     border-radius: 24px;
-    padding: 34px 38px;
+    padding: 30px 36px;
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    justify-content: center;
+    gap: 18px;
+    justify-content: space-between;
   }}
-  .chart-row {{ display: flex; flex-direction: column; gap: 10px; }}
-  .chart-row-meta {{ display: flex; justify-content: space-between; align-items: baseline; font-size: 26px; font-weight: 700; }}
+  .chart-ds-bar {{ display: flex; gap: 10px; flex-wrap: wrap; }}
+  .chart-ds-btn {{
+    appearance: none;
+    background: var(--s-bg);
+    color: var(--s-ink);
+    border: 2px solid var(--s-border);
+    padding: 9px 20px;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 800;
+    cursor: pointer;
+  }}
+  .chart-ds-btn.is-active {{
+    background: var(--s-accent);
+    color: var(--s-accent-ink);
+    border-color: var(--s-accent);
+  }}
+  .chart-bars-list {{ display: flex; flex-direction: column; gap: 18px; }}
+  .chart-row {{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 12px;
+    transition: background 0.15s ease;
+  }}
+  .chart-row:hover {{ background: rgba(128,128,128,0.1); }}
+  .chart-row-meta {{ display: flex; justify-content: space-between; align-items: baseline; font-size: 25px; font-weight: 700; }}
   .chart-val {{ font-family: var(--font-mono); font-weight: 800; }}
   .chart-track {{
     width: 100%;
-    height: 26px;
+    height: 24px;
     border-radius: 999px;
     background: rgba(128,128,128,0.2);
     overflow: hidden;
@@ -1296,10 +1508,75 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     height: 100%;
     border-radius: 999px;
     background: var(--s-muted);
-    transition: width 0.6s ease;
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   }}
   .chart-row.is-hi .chart-fill {{ background: var(--s-accent); }}
   .chart-row.is-hi .chart-val {{ color: var(--s-accent); }}
+  .chart-tooltip-bar {{
+    background: var(--s-bg);
+    color: var(--s-ink);
+    border: 2px solid var(--s-border);
+    border-radius: 14px;
+    padding: 12px 18px;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.35;
+  }}
+
+  /* Line Chart */
+  .line-chart-wrap {{ width: 100%; flex: 1; display: flex; align-items: center; }}
+  .line-chart-svg {{ width: 100%; height: auto; max-height: 410px; display: block; }}
+  .line-path {{ transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1); }}
+  .line-dot {{ cursor: pointer; transition: r 0.15s ease; }}
+  .line-dot:hover {{ r: 13; }}
+
+  /* Donut Chart */
+  .donut-layout {{
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 28px;
+    align-items: center;
+    flex: 1;
+  }}
+  .donut-ring-wrap {{ position: relative; width: 320px; height: 320px; margin: auto; }}
+  .donut-svg {{ width: 100%; height: 100%; display: block; }}
+  .donut-seg {{ cursor: pointer; transition: opacity 0.2s ease, stroke-width 0.2s ease; opacity: 0.85; }}
+  .donut-seg.is-active, .donut-seg:hover {{ opacity: 1; stroke-width: 44; }}
+  .donut-center {{
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+    padding: 46px;
+  }}
+  .donut-center-val {{ font-family: var(--font-display); font-size: 54px; font-weight: 900; color: var(--s-card-ink); line-height: 1.05; }}
+  .donut-center-lbl {{ font-size: 21px; font-weight: 700; color: var(--s-card-ink); margin-top: 6px; line-height: 1.25; }}
+  .donut-legend {{ display: flex; flex-direction: column; gap: 12px; }}
+  .donut-leg-item {{
+    appearance: none;
+    background: var(--s-bg);
+    color: var(--s-ink);
+    border: 2px solid var(--s-border);
+    border-radius: 14px;
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 22px;
+    font-weight: 700;
+    text-align: start;
+  }}
+  .donut-leg-item.is-active {{ border-color: var(--s-accent); box-shadow: 0 0 0 2px var(--s-accent); }}
+  .donut-swatch {{ width: 18px; height: 18px; border-radius: 6px; flex-shrink: 0; }}
+  .donut-leg-lbl {{ flex: 1; }}
+  .donut-leg-val {{ font-family: var(--font-mono); font-weight: 800; }}
+
   .chart-insight-card {{
     background: var(--s-card-bg);
     color: var(--s-card-ink);
@@ -1460,11 +1737,16 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
       page-break-after: auto;
       break-after: auto;
     }}
+    .slide [data-reveal] {{
+      opacity: 1 !important;
+      transform: none !important;
+      pointer-events: auto !important;
+    }}
     .deck-controls, .presenter-drawer, .overview-modal {{ display: none !important; }}
   }}
 </style>
 </head>
-<body>
+<body class="reveal-enabled">
   <div id="stage-viewport">
     <div id="stage">
       {"".join(rendered_slides)}
@@ -1475,6 +1757,7 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     <button type="button" class="ctrl-btn" id="btn-prev">{lbl_prev}</button>
     <span class="ctrl-counter" id="ctrl-counter" dir="ltr">1 / {total}</span>
     <button type="button" class="ctrl-btn" id="btn-next">{lbl_next}</button>
+    <button type="button" class="ctrl-btn accent" id="btn-reveal">{'التدريج: ON (R)' if is_rtl else 'Reveal: ON (R)'}</button>
     <button type="button" class="ctrl-btn" id="btn-overview">{lbl_overview}</button>
     <button type="button" class="ctrl-btn" id="btn-notes">{lbl_notes}</button>
     <button type="button" class="ctrl-btn accent" id="btn-pdf">{lbl_pdf}</button>
@@ -1497,11 +1780,14 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
 <script>
 (() => {{
   const IS_RTL = {'true' if is_rtl else 'false'};
+  const REVEAL_ON_LBL = {'"التدريج: ON (R)"' if is_rtl else '"Reveal: ON (R)"'};
+  const REVEAL_OFF_LBL = {'"التدريج: OFF (R)"' if is_rtl else '"Reveal: OFF (R)"'};
   const NO_NOTES = {json.dumps(lbl_no_notes)};
   const NEXT_UP = {json.dumps(lbl_next_up)};
   const slides = [...document.querySelectorAll('.slide')];
   const stage = document.getElementById('stage');
   const counterEl = document.getElementById('ctrl-counter');
+  const revealBtn = document.getElementById('btn-reveal');
   const drawer = document.getElementById('presenter-drawer');
   const notesEl = document.getElementById('presenter-notes');
   const nextEl = document.getElementById('presenter-next');
@@ -1509,6 +1795,8 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   const ovModal = document.getElementById('overview-modal');
 
   let curIdx = 0;
+  let curStep = 0;
+  let revealEnabled = true;
   const startMs = Date.now();
 
   function fitStage() {{
@@ -1520,47 +1808,105 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     stage.style.transform = `scale(${{scale}})`;
   }}
 
-  function animateKpis(slideEl, instant) {{
-    slideEl.querySelectorAll('[data-kpi-target]').forEach((el) => {{
-      const target = el.dataset.kpiTarget || '';
-      if (instant) {{ el.textContent = target; return; }}
-      const m = target.match(/^([^\\d.-]*)(-?\\d+(?:\\.\\d+)?)(.*)$/);
-      if (!m) {{ el.textContent = target; return; }}
-      const prefix = m[1], endVal = parseFloat(m[2]), suffix = m[3];
-      const decimals = (m[2].split('.')[1] || '').length;
-      const t0 = performance.now();
-      const dur = 520;
-      const step = (now) => {{
-        const p = Math.min(1, (now - t0) / dur);
-        const eased = 1 - Math.pow(1 - p, 3);
-        const val = (endVal * eased).toFixed(decimals);
-        el.textContent = prefix + val + suffix;
-        if (p < 1) requestAnimationFrame(step);
-        else el.textContent = target;
-      }};
-      requestAnimationFrame(step);
+  function animateSingleKpi(el, instant) {{
+    const target = el.dataset.kpiTarget || '';
+    if (instant) {{ el.textContent = target; return; }}
+    const m = target.match(/^([^\\d.-]*)(-?\\d+(?:\\.\\d+)?)(.*)$/);
+    if (!m) {{ el.textContent = target; return; }}
+    const prefix = m[1], endVal = parseFloat(m[2]), suffix = m[3];
+    const decimals = (m[2].split('.')[1] || '').length;
+    const t0 = performance.now();
+    const dur = 520;
+    const step = (now) => {{
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = prefix + (endVal * eased).toFixed(decimals) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = target;
+    }};
+    requestAnimationFrame(step);
+  }}
+
+  function animateVisualsInNode(node, instant) {{
+    node.querySelectorAll('[data-kpi-target]').forEach((el) => animateSingleKpi(el, instant));
+    node.querySelectorAll('.chart-fill[data-bar-pct]').forEach((bar) => {{
+      const pct = bar.dataset.barPct || '50';
+      if (instant) {{ bar.style.width = pct + '%'; }}
+      else {{
+        bar.style.width = '0%';
+        requestAnimationFrame(() => requestAnimationFrame(() => {{ bar.style.width = pct + '%'; }}));
+      }}
+    }});
+    node.querySelectorAll('.line-path[data-line-len]').forEach((poly) => {{
+      const len = poly.dataset.lineLen || '800';
+      if (instant) {{ poly.style.strokeDashoffset = '0'; }}
+      else {{
+        poly.style.strokeDashoffset = len;
+        requestAnimationFrame(() => requestAnimationFrame(() => {{ poly.style.strokeDashoffset = '0'; }}));
+      }}
     }});
   }}
 
-  function goTo(idx, instant = false) {{
+  function getMaxSteps(slideEl) {{
+    const steps = [...slideEl.querySelectorAll('[data-reveal]')].map(el => parseInt(el.dataset.reveal, 10) || 0);
+    return steps.length ? Math.max(...steps) : 0;
+  }}
+
+  function applyRevealState(slideEl, stepNum, instant) {{
+    const maxStep = getMaxSteps(slideEl);
+    const effective = (!revealEnabled || instant || document.body.classList.contains('is-capturing')) ? maxStep : stepNum;
+    slideEl.querySelectorAll('[data-reveal]').forEach((el) => {{
+      const s = parseInt(el.dataset.reveal, 10) || 1;
+      const wasRev = el.classList.contains('is-revealed');
+      const shouldRev = s <= effective;
+      el.classList.toggle('is-revealed', shouldRev);
+      if (shouldRev && !wasRev) animateVisualsInNode(el, instant);
+    }});
+    if (maxStep === 0) animateVisualsInNode(slideEl, instant);
+    counterEl.textContent = (revealEnabled && maxStep > 0 && !instant)
+      ? `${{curIdx + 1}} / ${{slides.length}} · ${{effective}}/${{maxStep}}`
+      : `${{curIdx + 1}} / ${{slides.length}}`;
+  }}
+
+  function goTo(idx, instant = false, startAtEnd = false) {{
     curIdx = Math.max(0, Math.min(slides.length - 1, idx));
     document.body.classList.toggle('is-instant', !!instant);
     slides.forEach((s, i) => s.classList.toggle('is-active', i === curIdx));
-    counterEl.textContent = `${{curIdx + 1}} / ${{slides.length}}`;
     const active = slides[curIdx];
+    const maxStep = getMaxSteps(active);
+    curStep = (instant || !revealEnabled || startAtEnd) ? maxStep : 0;
     notesEl.textContent = active.dataset.notes || NO_NOTES;
     nextEl.textContent = curIdx + 1 < slides.length
       ? `${{NEXT_UP}} ${{slides[curIdx + 1].dataset.title || ''}}`
       : '';
-    animateKpis(active, instant);
+    applyRevealState(active, curStep, instant);
   }}
 
-  function nextSlide() {{ goTo(curIdx + 1); }}
-  function prevSlide() {{ goTo(curIdx - 1); }}
+  function nextStep() {{
+    const active = slides[curIdx];
+    const maxStep = getMaxSteps(active);
+    if (revealEnabled && curStep < maxStep) {{
+      curStep += 1;
+      applyRevealState(active, curStep, false);
+    }} else if (curIdx + 1 < slides.length) {{
+      goTo(curIdx + 1, false, false);
+    }}
+  }}
 
-  // Interactive widgets
+  function prevStep() {{
+    const active = slides[curIdx];
+    if (revealEnabled && curStep > 0) {{
+      curStep -= 1;
+      applyRevealState(active, curStep, false);
+    }} else if (curIdx > 0) {{
+      goTo(curIdx - 1, false, true);
+    }}
+  }}
+
+  // Interactive widgets (tabs, timeline, compare, charts)
   document.querySelectorAll('[data-widget="tabs"]').forEach((w) => {{
     w.querySelectorAll('.tab-btn').forEach((btn) => {{
+      btn.setAttribute('data-interactive', 'true');
       btn.addEventListener('click', () => {{
         const tid = btn.dataset.tabIdx;
         w.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('is-active', b.dataset.tabIdx === tid));
@@ -1571,6 +1917,7 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
 
   document.querySelectorAll('[data-widget="timeline"]').forEach((w) => {{
     w.querySelectorAll('.tl-node').forEach((node) => {{
+      node.setAttribute('data-interactive', 'true');
       node.addEventListener('click', () => {{
         const sid = node.dataset.tlIdx;
         w.querySelectorAll('.tl-node').forEach(n => n.classList.toggle('is-active', n.dataset.tlIdx === sid));
@@ -1590,6 +1937,69 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     }});
   }});
 
+  document.querySelectorAll('.chart-card').forEach((card) => {{
+    const tip = card.querySelector('.chart-tooltip-bar');
+    const bindRowTips = () => {{
+      card.querySelectorAll('.chart-row[data-detail]').forEach((row) => {{
+        const show = () => {{ if (tip) tip.textContent = row.dataset.detail; }};
+        row.addEventListener('mouseenter', show);
+        row.addEventListener('click', show);
+      }});
+    }};
+    bindRowTips();
+
+    const listEl = card.querySelector('.chart-bars-list[data-datasets]');
+    if (listEl) {{
+      const datasets = JSON.parse(listEl.dataset.datasets || '[]');
+      card.querySelectorAll('.chart-ds-btn').forEach((btn) => {{
+        btn.addEventListener('click', () => {{
+          const ds = datasets[parseInt(btn.dataset.dsIdx, 10)];
+          if (!ds) return;
+          card.querySelectorAll('.chart-ds-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+          const rows = [...listEl.querySelectorAll('.chart-row')];
+          (ds.bars || []).forEach((b, bi) => {{
+            const row = rows[bi];
+            if (!row) return;
+            row.classList.toggle('is-hi', !!b.highlight);
+            row.dataset.detail = b.detail || `${{b.label}}: ${{b.value}}`;
+            const lblEl = row.querySelector('.chart-lbl');
+            const valEl = row.querySelector('.chart-val');
+            const fillEl = row.querySelector('.chart-fill');
+            if (lblEl) lblEl.textContent = b.label || '';
+            if (valEl) valEl.textContent = b.value || `${{b.pct}}%`;
+            if (fillEl) {{
+              fillEl.dataset.barPct = String(b.pct || 50);
+              fillEl.style.width = `${{b.pct || 50}}%`;
+            }}
+          }});
+          if (tip) tip.textContent = ds.label ? `${{ds.label}} — ${{tip.dataset.defaultTip}}` : tip.dataset.defaultTip;
+        }});
+      }});
+    }}
+
+    card.querySelectorAll('.line-dot[data-detail]').forEach((dot) => {{
+      const show = () => {{ if (tip) tip.textContent = dot.dataset.detail; }};
+      dot.addEventListener('mouseenter', show);
+      dot.addEventListener('click', show);
+    }});
+
+    const donut = card.querySelector('[data-widget="donut"]');
+    if (donut) {{
+      const cVal = donut.querySelector('.donut-center-val');
+      const cLbl = donut.querySelector('.donut-center-lbl');
+      const activateSeg = (idxStr, item) => {{
+        donut.querySelectorAll('[data-seg-idx]').forEach(el => el.classList.toggle('is-active', el.dataset.segIdx === idxStr));
+        if (cVal) cVal.textContent = item.dataset.value || '';
+        if (cLbl) cLbl.textContent = item.dataset.label || '';
+        if (tip) tip.textContent = item.dataset.detail || tip.dataset.defaultTip;
+      }};
+      donut.querySelectorAll('[data-seg-idx]').forEach((el) => {{
+        el.addEventListener('mouseenter', () => activateSeg(el.dataset.segIdx, el));
+        el.addEventListener('click', () => activateSeg(el.dataset.segIdx, el));
+      }});
+    }}
+  }});
+
   document.querySelectorAll('.ov-card').forEach((card) => {{
     card.addEventListener('click', () => {{
       goTo(parseInt(card.dataset.jumpIdx, 10));
@@ -1597,8 +2007,21 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
     }});
   }});
 
-  document.getElementById('btn-prev').addEventListener('click', prevSlide);
-  document.getElementById('btn-next').addEventListener('click', nextSlide);
+  const toggleRevealMode = () => {{
+    revealEnabled = !revealEnabled;
+    document.body.classList.toggle('reveal-enabled', revealEnabled);
+    revealBtn.textContent = revealEnabled ? REVEAL_ON_LBL : REVEAL_OFF_LBL;
+    applyRevealState(slides[curIdx], revealEnabled ? curStep : getMaxSteps(slides[curIdx]), false);
+  }};
+
+  stage.addEventListener('click', (e) => {{
+    if (e.target.closest('[data-interactive="true"], button, a')) return;
+    nextStep();
+  }});
+
+  document.getElementById('btn-prev').addEventListener('click', prevStep);
+  document.getElementById('btn-next').addEventListener('click', nextStep);
+  revealBtn.addEventListener('click', toggleRevealMode);
   document.getElementById('btn-overview').addEventListener('click', () => ovModal.classList.toggle('is-open'));
   document.getElementById('btn-notes').addEventListener('click', () => drawer.classList.toggle('is-open'));
   document.getElementById('btn-pdf').addEventListener('click', () => window.print());
@@ -1608,11 +2031,13 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   }});
 
   window.addEventListener('keydown', (e) => {{
-    if (e.key === 'ArrowRight') IS_RTL ? prevSlide() : nextSlide();
-    else if (e.key === 'ArrowLeft') IS_RTL ? nextSlide() : prevSlide();
-    else if (e.key === ' ') {{ e.preventDefault(); nextSlide(); }}
+    if (e.key === 'ArrowRight') IS_RTL ? prevStep() : nextStep();
+    else if (e.key === 'ArrowLeft') IS_RTL ? nextStep() : prevStep();
+    else if (e.key === ' ') {{ e.preventDefault(); nextStep(); }}
+    else if (e.key === 'Enter' && !document.activeElement.closest('button, a')) nextStep();
     else if (e.key === 'Home') goTo(0);
-    else if (e.key === 'End') goTo(slides.length - 1);
+    else if (e.key === 'End') goTo(slides.length - 1, false, true);
+    else if (e.key.toLowerCase() === 'r') toggleRevealMode();
     else if (e.key.toLowerCase() === 'p') drawer.classList.toggle('is-open');
     else if (e.key.toLowerCase() === 'o') ovModal.classList.toggle('is-open');
     else if (e.key.toLowerCase() === 'f') document.getElementById('btn-fs').click();
@@ -1629,7 +2054,7 @@ def build_deck_html(spec: dict[str, Any], themes: dict[str, Any], base_dir: Path
   window.addEventListener('resize', fitStage);
   fitStage();
   goTo(0, true);
-  window.__DECK__ = {{ goTo, slidesCount: slides.length }};
+  window.__DECK__ = {{ goTo, nextStep, prevStep, slidesCount: slides.length }};
 }})();
 </script>
 </body>

@@ -106,6 +106,51 @@ class PresentationEngineTests(unittest.TestCase):
         self.assertIn('data-widget="compare"', html_doc)
         self.assertIn("const IS_RTL = true;", html_doc)
         self.assertIn("@media print", html_doc)
+        self.assertIn('data-reveal="1"', html_doc)
+        self.assertIn("reveal-enabled", html_doc)
+
+    def test_interactive_charts_bar_line_donut(self) -> None:
+        spec = {
+            "title": "Charts Test",
+            "theme": "midnight-keynote",
+            "slides": [
+                {
+                    "type": "data_chart",
+                    "chart_type": "bar",
+                    "headline": "Bar Datasets",
+                    "datasets": [
+                        {"label": "DS1", "bars": [{"label": "A", "value": "50%", "pct": 50, "highlight": True}]},
+                        {"label": "DS2", "bars": [{"label": "A", "value": "80%", "pct": 80, "highlight": True}]},
+                    ],
+                    "takeaway": "Switchable",
+                },
+                {
+                    "type": "data_chart",
+                    "chart_type": "line",
+                    "headline": "Trend Line",
+                    "points": [{"x": "W1", "y": 20, "value": "20%"}, {"x": "W2", "y": 90, "value": "90%"}],
+                    "takeaway": "Rising",
+                },
+                {
+                    "type": "data_chart",
+                    "chart_type": "donut",
+                    "headline": "Donut Mix",
+                    "segments": [
+                        {"label": "Plan", "value": "60%", "pct": 60, "color": "#C2410C"},
+                        {"label": "Ship", "value": "40%", "pct": 40, "color": "#1D4ED8"},
+                    ],
+                    "takeaway": "Balanced",
+                },
+            ],
+        }
+        self.assertEqual(validate_spec(spec, self.themes), [])
+        html_doc = build_deck_html(spec, self.themes, REPO_DIR)
+        self.assertIn("chart-ds-btn", html_doc)
+        self.assertIn("data-datasets", html_doc)
+        self.assertIn("line-chart-svg", html_doc)
+        self.assertIn("line-path", html_doc)
+        self.assertIn("donut-svg", html_doc)
+        self.assertIn("donut-seg", html_doc)
 
     def test_web_chat_prompt_and_example_specs_cli(self) -> None:
         prompt_text = (REPO_DIR / "prompts" / "WEB_CHAT_PROMPT.md").read_text(encoding="utf-8")

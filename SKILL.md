@@ -45,8 +45,9 @@ Turn any outline, document, or workshop syllabus into a **single-file interactiv
 ---
 
 ## Keyboard Shortcuts Inside `presentation.html`
-- `→` / `←` *(auto-reversed in Arabic RTL)* or `Space`: Next / Previous slide
+- `Click Stage` / `→` / `←` *(auto-reversed in Arabic RTL)* / `Space` / `Enter`: Reveal next point step-by-step, then advance slide
+- `R`: Toggle **Step-by-Step Click-to-Reveal** ON/OFF
 - `P`: Toggle **Presenter Mode** (Speaker Notes + Next Slide + Elapsed Timer)
 - `O`: Toggle **Slide Overview Grid**
 - `F`: Toggle **Fullscreen**
-- **Export PDF** button: Prints exact `1920×1080` slides to PDF with zero blank pages
+- **Export PDF** button: Prints exact `1920×1080` slides to PDF with all revealed points visible and zero blank pages

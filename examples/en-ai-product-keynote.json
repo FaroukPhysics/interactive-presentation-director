@@ -15,7 +15,7 @@
       "icon": "cpu",
       "headline": "Ship Deterministic AI Systems",
       "subhead": "Moving beyond fragile prompt loops to typed specs, interactive code compilers, and strict automated verification.",
-      "meta": "8-Slide Interactive Deck · Press P for Speaker Notes",
+      "meta": "9-Slide Interactive Deck · Click or press Arrows for Step-by-Step Reveal",
       "image": "assets/en-hero-3d.jpg",
       "image_frame": false,
       "notes": "Welcome! Today we break down why most AI agent prototypes fail in production—and the 3-layer deterministic architecture that replaces prompt hope with verified engineering."
@@ -33,7 +33,7 @@
         { "icon": "eye", "value": "0", "label": "Contrast & Clip Defects", "note": "WCAG 2.2 AA enforced" }
       ],
       "takeaway": "Keep LLM creativity inside the JSON spec layer, and lock visual precision inside deterministic code + automated QA gates.",
-      "notes": "Point out the 97% first-pass reliability jump. The secret is not a bigger model—it is separating planning from deterministic rendering."
+      "notes": "Click once per KPI card to walk the audience through each metric one by one."
     },
     {
       "type": "interactive_tabs",
@@ -63,8 +63,8 @@
           "metric": "1920×1080 STAGE",
           "body": "Compiles into one portable offline HTML file with responsive viewport scaling and native RTL/LTR typography.",
           "points": [
-            "Keyboard navigation + Presenter Mode (P) + Overview (O)",
-            "17 crisp built-in vector icons + interactive UI widgets",
+            "Step-by-step Click-to-Reveal + Presenter Mode (P)",
+            "17 built-in icons + animated Bar, Line & Donut charts",
             "1-click 16:9 PDF export via clean @media print rules",
             "Optional editable PowerPoint (.pptx) export with notes"
           ]
@@ -83,7 +83,7 @@
           ]
         }
       ],
-      "notes": "Click through each of the three tabs live in front of the audience to demonstrate how interactive HTML slides replace static bullets."
+      "notes": "Click through each of the three tabs live in front of the audience to demonstrate interactive slide controls."
     },
     {
       "type": "split_visual",
@@ -99,26 +99,64 @@
       "points": [
         { "icon": "check", "title": "True Chromium Text Shaping", "text": "Cairo & IBM Plex Sans Arabic render with zero broken letters." },
         { "icon": "ruler", "title": "Automatic BiDi Token Isolation", "text": "Ratios (16:9), currencies ($99), and versions (v1.0) stay LTR inside RTL prose." },
-        { "icon": "bolt", "title": "RTL-Aware Keyboard Flow", "text": "Left Arrow advances forward in Arabic while Right Arrow goes back." }
+        { "icon": "bolt", "title": "RTL-Aware Step & Slide Nav", "text": "Left Arrow advances steps & slides in Arabic while Right Arrow goes back." }
       ],
-      "notes": "Highlight why true Chromium rendering beats html2canvas or Pillow templates when teams ship global English + Arabic decks."
+      "notes": "Each point card reveals one by one as you speak so the audience stays focused on your voice."
     },
     {
       "type": "data_chart",
       "name": "workflow-comparison",
-      "kicker": "WORKFLOW COMPARISON",
+      "chart_type": "bar",
+      "kicker": "INTERACTIVE DATASET SWITCHER",
       "icon": "chart",
       "headline": "Pass Rate by Presentation Pipeline",
-      "subhead": "Percentage of generated 16:9 decks passing contrast, margin, and overflow checks on first run.",
-      "bars": [
-        { "label": "Raw LLM-to-Slide Image Generators", "value": "19%", "pct": 19, "highlight": false },
-        { "label": "Unverified HTML Prompt Output", "value": "38%", "pct": 38, "highlight": false },
-        { "label": "HTML + Manual CSS Tweaks", "value": "64%", "pct": 64, "highlight": false },
-        { "label": "Spec + Compiler + Strict QA Gate", "value": "97%", "pct": 97, "highlight": true }
+      "subhead": "Switch datasets or hover/click bars to inspect live engineering metrics.",
+      "default_tip": "Click a dataset pill above or hover any bar for failure breakdown",
+      "datasets": [
+        {
+          "label": "Production Runs",
+          "bars": [
+            { "label": "Raw LLM-to-Slide Image Generators", "value": "19%", "pct": 19, "highlight": false, "detail": "19% pass: suffers from text distortion, cropped labels, and uneditable raster output." },
+            { "label": "Unverified HTML Prompt Output", "value": "38%", "pct": 38, "highlight": false, "detail": "38% pass: frequent overflow scrollbars and low-contrast accent text." },
+            { "label": "HTML + Manual CSS Tweaks", "value": "64%", "pct": 64, "highlight": false, "detail": "64% pass: still brittle across screen sizes and RTL edge cases." },
+            { "label": "Spec + Compiler + Strict QA Gate", "value": "97%", "pct": 97, "highlight": true, "detail": "97% pass: deterministic layout + mathematical WCAG AA & overflow gate before release." }
+          ]
+        },
+        {
+          "label": "Enterprise Teams",
+          "bars": [
+            { "label": "Raw LLM-to-Slide Image Generators", "value": "14%", "pct": 14, "highlight": false, "detail": "14% pass: brand guidelines and exact logos fail strict compliance review." },
+            { "label": "Unverified HTML Prompt Output", "value": "42%", "pct": 42, "highlight": false, "detail": "42% pass: inconsistent brand colors without reusable brand profiles." },
+            { "label": "HTML + Manual CSS Tweaks", "value": "71%", "pct": 71, "highlight": false, "detail": "71% pass: requires dedicated front-end engineer review on every deck." },
+            { "label": "Spec + Compiler + Strict QA Gate", "value": "98%", "pct": 98, "highlight": true, "detail": "98% pass: brand-profile.json + automated --strict gate ships compliant decks in seconds." }
+          ]
+        }
       ],
       "takeaway_title": "Math Beats Guesswork",
-      "takeaway": "When contrast and overflow assertions run automatically inside CI and local builds, silent layout bugs drop near zero.",
-      "notes": "Walk through the bars from bottom to top. Emphasize that automated QA turns presentation building into a repeatable engineering pipeline."
+      "takeaway": "Click 'Enterprise Teams' vs 'Production Runs' live during your talk to compare pipeline reliability.",
+      "notes": "Demo the dataset switcher pills live—show how the bars smoothly re-animate between Production Runs and Enterprise Teams."
+    },
+    {
+      "type": "data_chart",
+      "name": "reliability-trend-curve",
+      "chart_type": "line",
+      "kicker": "ANIMATED TREND CURVE",
+      "icon": "bolt",
+      "headline": "First-Pass Reliability Over 12 Weeks",
+      "subhead": "Tracking weekly pass rate after introducing typed specs, brand tokens, and strict QA.",
+      "default_tip": "Hover or click any point on the curve to see the milestone applied that week",
+      "max_y": 100,
+      "min_y": 0,
+      "points": [
+        { "x": "W1", "y": 23, "value": "23%", "detail": "Week 1: Free-form prompt baseline — frequent text clipping and color drift." },
+        { "x": "W3", "y": 41, "value": "41%", "detail": "Week 3: Added structured JSON schema validation before rendering." },
+        { "x": "W6", "y": 68, "value": "68%", "detail": "Week 6: Locked 1920x1080 stage scaling + brand-profile.json tokens." },
+        { "x": "W9", "y": 86, "value": "86%", "detail": "Week 9: Enabled Playwright --strict WCAG contrast and margin gates." },
+        { "x": "W12", "y": 97, "value": "97%", "detail": "Week 12: Automated contact-sheet QC + BiDi RTL checks hit 97% pass rate." }
+      ],
+      "takeaway_title": "Compounding Stability",
+      "takeaway": "Each deterministic guardrail permanently eliminates an entire class of visual regressions.",
+      "notes": "Notice how the curve animates smoothly into place as the card reveals. Hover W1 through W12 to tell the story."
     },
     {
       "type": "process_timeline",
@@ -141,8 +179,8 @@
           "label": "Storyboard",
           "title": "Approve Slide Flow & Layout Mix",
           "badge": "Gate 1",
-          "body": "Review headlines, interactive widgets, visual concepts, and speaker notes before rendering.",
-          "points": ["10 non-repeating widescreen layouts", "Zero wall-of-text slides", "Clear executive narrative arc"]
+          "body": "Review headlines, interactive widgets, charts, and speaker notes before rendering.",
+          "points": ["10 non-repeating widescreen layouts", "Step-by-step Click-to-Reveal pacing", "Clear executive narrative arc"]
         },
         {
           "step": "03",
@@ -161,7 +199,7 @@
           "points": ["Works 100% offline in any browser", "Live Presenter Mode (P) + timer", "No-Code Web Chat mode included"]
         }
       ],
-      "notes": "Click milestones 01 through 04 to show the team how the 3-gate workflow keeps human judgment in control while automating execution."
+      "notes": "Click milestones 01 through 04 to show the team how the 3-gate workflow keeps human judgment in control."
     },
     {
       "type": "comparison_split",
@@ -174,17 +212,17 @@
         "Generic lookalike templates with zero brand memory",
         "Overflowing text and clipped mobile/projector edges",
         "Broken Arabic shaping and backwards numbers",
-        "Static slides with zero audience interactivity"
+        "Static bullet walls with zero audience interactivity"
       ],
       "after_label": "Interactive Presentation Director",
       "after_points": [
         "Saved brand-profile.json applied across every deck",
         "Strict mathematical WCAG AA, margin & overflow QA",
-        "Native Arabic RTL + English LTR with BiDi isolation",
+        "Click-to-Reveal pacing + animated Bar, Line & Donut charts",
         "Live tabs, timelines, Presenter Mode, PDF & PPTX export"
       ],
-      "takeaway": "Use the toggle above during live workshops to focus on either the pain points or the upgraded system.",
-      "notes": "Demo the 'Compare Both / Before / After' filter buttons in the top right corner of this slide."
+      "takeaway": "Use the toggle above or step-by-step reveal to contrast the legacy pain against the new workflow.",
+      "notes": "First click reveals Before, second click reveals After, third click reveals the takeaway."
     },
     {
       "type": "closing_cta",
@@ -198,7 +236,7 @@
       "cta_url": "https://github.com/ahmed-sysy",
       "image": "assets/en-cta-3d.jpg",
       "image_frame": false,
-      "notes": "Thank you! Scan or visit github.com/ahmed-sysy to clone the MIT repository or try the live Web Chat prompt today."
+      "notes": "Thank you! Visit github.com/ahmed-sysy to clone the MIT repository or try the No-Code Web Chat prompt today."
     }
   ]
 }
