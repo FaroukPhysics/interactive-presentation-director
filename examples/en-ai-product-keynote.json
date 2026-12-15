@@ -1,0 +1,204 @@
+{
+  "title": "Shipping Deterministic AI Systems",
+  "theme": "midnight-keynote",
+  "dir": "ltr",
+  "lang": "en",
+  "handle": "@ahmedsysy",
+  "website": "github.com/ahmed-sysy",
+  "pdf_filename": "ai-systems-keynote-16x9.pdf",
+  "pptx_filename": "ai-systems-keynote-16x9.pptx",
+  "slides": [
+    {
+      "type": "title_hero",
+      "name": "cover-hero",
+      "kicker": "ENGINEERING KEYNOTE",
+      "icon": "cpu",
+      "headline": "Ship Deterministic AI Systems",
+      "subhead": "Moving beyond fragile prompt loops to typed specs, interactive code compilers, and strict automated verification.",
+      "meta": "8-Slide Interactive Deck · Press P for Speaker Notes",
+      "image": "assets/en-hero-3d.jpg",
+      "image_frame": false,
+      "notes": "Welcome! Today we break down why most AI agent prototypes fail in production—and the 3-layer deterministic architecture that replaces prompt hope with verified engineering."
+    },
+    {
+      "type": "kpi_grid",
+      "name": "measured-impact",
+      "kicker": "BENCHMARKED OUTCOMES",
+      "icon": "chart",
+      "headline": "What Changes When You Separate Plan & Render",
+      "subhead": "Measured across automated document, slide, and visual generation pipelines.",
+      "kpis": [
+        { "icon": "shield", "value": "97%", "label": "First-Pass QA Reliability", "note": "Up from 23%" },
+        { "icon": "bolt", "value": "4.2x", "label": "Faster Iteration Velocity", "note": "Zero manual fixes" },
+        { "icon": "eye", "value": "0", "label": "Contrast & Clip Defects", "note": "WCAG 2.2 AA enforced" }
+      ],
+      "takeaway": "Keep LLM creativity inside the JSON spec layer, and lock visual precision inside deterministic code + automated QA gates.",
+      "notes": "Point out the 97% first-pass reliability jump. The secret is not a bigger model—it is separating planning from deterministic rendering."
+    },
+    {
+      "type": "interactive_tabs",
+      "name": "architecture-layers",
+      "kicker": "INTERACTIVE ARCHITECTURE",
+      "icon": "layers",
+      "headline": "Click Any Layer to Inspect Its Contract",
+      "subhead": "Three isolated responsibilities replace monolithic, error-prone generation.",
+      "tabs": [
+        {
+          "label": "01 · Brand & Spec",
+          "icon": "wand",
+          "title": "Brand Onboarding + Typed JSON Spec",
+          "metric": "SCHEMA VALIDATED",
+          "body": "Collect brand identity once and enforce structured fields before any pixels or DOM nodes render.",
+          "points": [
+            "Reusable brand-profile.json for colors, logos, and tone",
+            "Automatic WCAG >= 4.5:1 pre-flight contrast check",
+            "Strict layout type & required field validation",
+            "Zero visual drift across decks and team members"
+          ]
+        },
+        {
+          "label": "02 · Compiler",
+          "icon": "code",
+          "title": "Single-File Interactive HTML5 Engine",
+          "metric": "1920×1080 STAGE",
+          "body": "Compiles into one portable offline HTML file with responsive viewport scaling and native RTL/LTR typography.",
+          "points": [
+            "Keyboard navigation + Presenter Mode (P) + Overview (O)",
+            "17 crisp built-in vector icons + interactive UI widgets",
+            "1-click 16:9 PDF export via clean @media print rules",
+            "Optional editable PowerPoint (.pptx) export with notes"
+          ]
+        },
+        {
+          "label": "03 · Strict QA",
+          "icon": "shield",
+          "title": "Playwright Mathematical Verification Gate",
+          "metric": "EXIT CODE 0 / 1",
+          "body": "Every rendered slide is inspected in headless Chromium before release — failing builds automatically on defects.",
+          "points": [
+            "Computed foreground/background contrast audit",
+            "Zero vertical or horizontal overflow check",
+            "Safe margin verification (>= 56px horizontal)",
+            "Instant visual contact-sheet generation for human QC"
+          ]
+        }
+      ],
+      "notes": "Click through each of the three tabs live in front of the audience to demonstrate how interactive HTML slides replace static bullets."
+    },
+    {
+      "type": "split_visual",
+      "name": "rtl-bidi-engine",
+      "palette_name": "slate-pro",
+      "kicker": "GLOBAL & ARABIC READY",
+      "icon": "globe",
+      "headline": "Built for Bilingual & RTL Excellence",
+      "subhead": "Most AI slide tools break Arabic ligatures, flip numbers, and invert keyboard arrows.",
+      "image": "assets/en-split-3d.jpg",
+      "image_side": "right",
+      "image_frame": false,
+      "points": [
+        { "icon": "check", "title": "True Chromium Text Shaping", "text": "Cairo & IBM Plex Sans Arabic render with zero broken letters." },
+        { "icon": "ruler", "title": "Automatic BiDi Token Isolation", "text": "Ratios (16:9), currencies ($99), and versions (v1.0) stay LTR inside RTL prose." },
+        { "icon": "bolt", "title": "RTL-Aware Keyboard Flow", "text": "Left Arrow advances forward in Arabic while Right Arrow goes back." }
+      ],
+      "notes": "Highlight why true Chromium rendering beats html2canvas or Pillow templates when teams ship global English + Arabic decks."
+    },
+    {
+      "type": "data_chart",
+      "name": "workflow-comparison",
+      "kicker": "WORKFLOW COMPARISON",
+      "icon": "chart",
+      "headline": "Pass Rate by Presentation Pipeline",
+      "subhead": "Percentage of generated 16:9 decks passing contrast, margin, and overflow checks on first run.",
+      "bars": [
+        { "label": "Raw LLM-to-Slide Image Generators", "value": "19%", "pct": 19, "highlight": false },
+        { "label": "Unverified HTML Prompt Output", "value": "38%", "pct": 38, "highlight": false },
+        { "label": "HTML + Manual CSS Tweaks", "value": "64%", "pct": 64, "highlight": false },
+        { "label": "Spec + Compiler + Strict QA Gate", "value": "97%", "pct": 97, "highlight": true }
+      ],
+      "takeaway_title": "Math Beats Guesswork",
+      "takeaway": "When contrast and overflow assertions run automatically inside CI and local builds, silent layout bugs drop near zero.",
+      "notes": "Walk through the bars from bottom to top. Emphasize that automated QA turns presentation building into a repeatable engineering pipeline."
+    },
+    {
+      "type": "process_timeline",
+      "name": "execution-roadmap",
+      "kicker": "INTERACTIVE ROADMAP",
+      "icon": "target",
+      "headline": "From Idea to Live Deck in 4 Steps",
+      "subhead": "Click any milestone below to inspect deliverables.",
+      "steps": [
+        {
+          "step": "01",
+          "label": "Brand Setup",
+          "title": "Onboard Brand Identity Once",
+          "badge": "Gate 0",
+          "body": "Capture logo, handles, audience, tone, and WCAG-verified palette into brand-profile.json.",
+          "points": ["Works across all future presentations", "Zero lookalike generic decks", "Automatic contrast guardrails"]
+        },
+        {
+          "step": "02",
+          "label": "Storyboard",
+          "title": "Approve Slide Flow & Layout Mix",
+          "badge": "Gate 1",
+          "body": "Review headlines, interactive widgets, visual concepts, and speaker notes before rendering.",
+          "points": ["10 non-repeating widescreen layouts", "Zero wall-of-text slides", "Clear executive narrative arc"]
+        },
+        {
+          "step": "03",
+          "label": "Compile & QA",
+          "title": "Build HTML, PDF, PPTX & Strict Check",
+          "badge": "Gate 2",
+          "body": "Render single-file HTML + 16:9 PDF + editable PPTX while --strict verifies every pixel.",
+          "points": ["Exact 1920x1080 PNG captures", "Zero trailing blank PDF pages", "Embedded PowerPoint speaker notes"]
+        },
+        {
+          "step": "04",
+          "label": "Present & Ship",
+          "title": "Host on GitHub Pages or Present Offline",
+          "badge": "Live",
+          "body": "Share a single portable HTML file, upload to GitHub Pages, or open directly in PowerPoint.",
+          "points": ["Works 100% offline in any browser", "Live Presenter Mode (P) + timer", "No-Code Web Chat mode included"]
+        }
+      ],
+      "notes": "Click milestones 01 through 04 to show the team how the 3-gate workflow keeps human judgment in control while automating execution."
+    },
+    {
+      "type": "comparison_split",
+      "name": "before-after-toggle",
+      "kicker": "INTERACTIVE COMPARISON",
+      "icon": "sparkles",
+      "headline": "Legacy AI Slides vs. This Architecture",
+      "before_label": "Legacy Prompt Slides",
+      "before_points": [
+        "Generic lookalike templates with zero brand memory",
+        "Overflowing text and clipped mobile/projector edges",
+        "Broken Arabic shaping and backwards numbers",
+        "Static slides with zero audience interactivity"
+      ],
+      "after_label": "Interactive Presentation Director",
+      "after_points": [
+        "Saved brand-profile.json applied across every deck",
+        "Strict mathematical WCAG AA, margin & overflow QA",
+        "Native Arabic RTL + English LTR with BiDi isolation",
+        "Live tabs, timelines, Presenter Mode, PDF & PPTX export"
+      ],
+      "takeaway": "Use the toggle above during live workshops to focus on either the pain points or the upgraded system.",
+      "notes": "Demo the 'Compare Both / Before / After' filter buttons in the top right corner of this slide."
+    },
+    {
+      "type": "closing_cta",
+      "name": "closing-cta",
+      "palette_name": "obsidian",
+      "kicker": "MIT OPEN SOURCE",
+      "icon": "rocket",
+      "headline": "Try Interactive Presentation Director",
+      "body": "Runs in ChatGPT, Claude, and Gemini Web Chat — or via Claude Code, OpenAI Codex, Antigravity, and Cursor.",
+      "cta": "github.com/ahmed-sysy",
+      "cta_url": "https://github.com/ahmed-sysy",
+      "image": "assets/en-cta-3d.jpg",
+      "image_frame": false,
+      "notes": "Thank you! Scan or visit github.com/ahmed-sysy to clone the MIT repository or try the live Web Chat prompt today."
+    }
+  ]
+}
